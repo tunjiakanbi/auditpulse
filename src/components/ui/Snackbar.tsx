@@ -18,7 +18,7 @@ export function Snackbar({ toast }: { toast: Toast | null }) {
         <div
           key={toast.id}
           aria-hidden="true"
-          className="fixed bottom-6 left-1/2 z-[60] flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-[4px] bg-m3-on-surface px-4 py-3 text-sm text-white shadow-lg"
+          className="fixed bottom-28 left-1/2 medium:bottom-6 z-[60] flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-[4px] bg-m3-on-surface px-4 py-3 text-sm text-white shadow-lg"
         >
           {toast.tone === 'error' ? (
             <CircleAlert className="size-4 shrink-0 text-m3-error-container" aria-hidden />

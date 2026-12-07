@@ -110,7 +110,7 @@ export function NewAuditDialog({
             className={field}
           />
         </div>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 medium:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="na-framework" className={labelCls}>
               Framework

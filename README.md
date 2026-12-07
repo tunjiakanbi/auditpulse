@@ -4,6 +4,8 @@ IT compliance, accessibility and vendor-risk tracker built on Google Material De
 
 **Live demo:** [auditpulse-steel.vercel.app](https://auditpulse-steel.vercel.app)
 
+**Figma prototypes:** [Desktop](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=1-392&starting-point-node-id=1-392&scaling=scale-down&content-scaling=fixed) · [Tablet](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=4-3263&starting-point-node-id=4-3263&scaling=scale-down&content-scaling=fixed) · [Mobile](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=4-3639&starting-point-node-id=4-3639&scaling=scale-down&content-scaling=fixed)
+
 **Stack:** Vite · React · TypeScript · Tailwind CSS v4 · Supabase (Postgres + Storage) · dotLottie · Vercel
 
 ## Getting started
@@ -80,6 +82,21 @@ They're decorative: hidden from screen readers (`aria-hidden`), and they don't a
 - **Evidence uploads** (PDF/DOC/DOCX, up to 10 MB) go to `audit-evidence/<audit-id>/` in Supabase Storage, and the list reloads from Storage when the sheet opens.
 - **Request Evidence** opens your email client with the outstanding controls already filled in.
 - **+ New Audit** adds a vendor or system with status *In Review*. Controls are mapped in Supabase for now.
+
+## Responsive layout (M3 window size classes)
+
+The breakpoints are defined in `src/index.css` as `medium:` (600px) and `large:` (1200px), with `expanded:` (840px) available. They mirror the Figma tablet (834 × 1194) and mobile (390 × 844) frames.
+
+| | Compact < 600px | Medium 600–1199px | Large ≥ 1200px |
+|---|---|---|---|
+| Navigation | Bottom navigation bar | 80px navigation rail | 240px navigation drawer |
+| + New Audit | Extended FAB | Top app bar button | Top app bar button |
+| KPIs | Compact 3-up (label + value) | Full cards | Full cards |
+| Filter chips | Scroll horizontally | Wrap | Wrap |
+| Vendors | Two-line M3 list | Table: Vendor · Framework · Status | Full 5-column table |
+| Evidence | Full-screen dialog, rises from the bottom | 540px side sheet | 540px side sheet |
+
+Every clickable element shows a pointer cursor. Tailwind v4's preflight resets buttons to `cursor: default`, so a base rule restores it.
 
 ## Accessibility (WCAG 2.2 AA)
 

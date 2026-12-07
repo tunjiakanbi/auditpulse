@@ -83,10 +83,10 @@ export function AuditSideSheet({ audit, onClose, onToggleControl, onApprove, ann
       {audit && (
         <aside
           aria-label="Audit evidence side sheet"
-          className={`absolute inset-y-0 right-0 flex w-full max-w-[540px] flex-col rounded-l-[28px] bg-m3-container-high transition-transform motion-reduce:transition-none ${
+          className={`absolute inset-0 flex w-full flex-col bg-m3-container-high transition-transform motion-reduce:transition-none medium:inset-y-0 medium:right-0 medium:left-auto medium:max-w-[540px] medium:rounded-l-[28px] ${
             shown
-              ? 'translate-x-0 duration-400 ease-m3-emphasized-decelerate'
-              : 'translate-x-full duration-200 ease-m3-emphasized-accelerate'
+              ? 'translate-y-0 ease-m3-emphasized-decelerate medium:translate-x-0'
+              : 'translate-y-full ease-m3-emphasized-accelerate medium:translate-x-full medium:translate-y-0'
           }`}
           style={{ transitionDuration: `${shown ? ENTER_MS : EXIT_MS}ms` }}
         >
@@ -165,8 +165,8 @@ function SheetBody({
   return (
     <>
       {/* Header */}
-      <header className="flex items-start gap-3 px-6 pt-6 pb-4">
-        <div className="flex min-w-0 grow flex-col gap-2">
+      <header className="flex items-start gap-2 px-4 pt-3 pb-4 medium:gap-3 medium:px-6 medium:pt-6">
+        <div className="flex min-w-0 grow flex-col gap-2 pt-2.5 medium:pt-0">
           <p className="text-xs font-medium tracking-[0.5px] text-m3-on-surface-variant uppercase">Audit evidence</p>
           <h2
             id="sheet-title"
@@ -183,12 +183,12 @@ function SheetBody({
             </p>
           </div>
         </div>
-        <IconButton label="Close audit evidence" onClick={onClose}>
+        <IconButton label="Close audit evidence" onClick={onClose} className="order-first medium:order-none">
           <X className="size-6" aria-hidden />
         </IconButton>
       </header>
 
-      <div className="flex min-h-0 grow flex-col gap-6 overflow-y-auto border-t border-m3-outline-variant px-6 py-5">
+      <div className="flex min-h-0 grow flex-col gap-6 overflow-y-auto border-t border-m3-outline-variant px-4 py-5 medium:px-6">
         <EvidenceUpload audit={audit} announce={announce} />
 
         {/* Controls checklist */}
@@ -216,10 +216,11 @@ function SheetBody({
       </div>
 
       {/* Action bar */}
-      <footer className="flex flex-col gap-2 border-t border-m3-outline-variant px-6 py-4">
-        <div className="flex flex-wrap items-center justify-end gap-3">
+      <footer className="flex flex-col gap-2 border-t border-m3-outline-variant px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] medium:px-6">
+        <div className="grid grid-cols-2 gap-3 medium:flex medium:flex-wrap medium:items-center medium:justify-end">
           <OutlinedButton icon={<Mail className="relative size-[18px]" aria-hidden />} onClick={requestEvidence}>
-            Request Evidence
+            <span className="medium:hidden">Request</span>
+            <span className="hidden medium:inline">Request Evidence</span>
           </OutlinedButton>
           <FilledButton
             icon={<Check className="relative size-[18px]" aria-hidden />}
@@ -227,10 +228,15 @@ function SheetBody({
             disabled={!allVerified || approved || approving}
             aria-describedby={approveHintId}
           >
-            {approved ? 'Approved' : approving ? 'Approving…' : 'Approve Control'}
+            {approved ? 'Approved' : approving ? 'Approving…' : (
+              <>
+                <span className="medium:hidden">Approve</span>
+                <span className="hidden medium:inline">Approve Control</span>
+              </>
+            )}
           </FilledButton>
         </div>
-        <p id={approveHintId} className="text-right text-xs text-m3-on-surface-variant">
+        <p id={approveHintId} className="text-xs text-m3-on-surface-variant medium:text-right">
           {approved
             ? 'All controls verified. This audit is approved as Compliant.'
             : allVerified

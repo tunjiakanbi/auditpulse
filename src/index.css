@@ -34,6 +34,11 @@
   --ease-m3-standard: cubic-bezier(0.2, 0, 0, 1);
 
   --font-sans: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* M3 window size classes, used instead of Tailwind's sm/md/lg/xl */
+  --breakpoint-medium: 600px;   /* tablet portrait: navigation rail */
+  --breakpoint-expanded: 840px; /* tablet landscape */
+  --breakpoint-large: 1200px;   /* desktop: navigation drawer + full table */
 }
 
 @layer base {
@@ -45,5 +50,22 @@
     color: var(--color-m3-on-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Tailwind v4's preflight resets buttons to cursor: default. Restore the
+     pointer on everything clickable; disabled controls get not-allowed. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  a[href],
+  label[for],
+  summary,
+  select:not(:disabled),
+  input:is([type='checkbox'], [type='radio'], [type='file']):not(:disabled),
+  input[type='file']::file-selector-button,
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+  :is(button, select, input):disabled {
+    cursor: not-allowed;
   }
 }

@@ -1,6 +1,10 @@
-// src/App.tsx — M3 workspace shell: navigation drawer, top app bar, KPI cards,
-// filter chips, vendor table, side sheet and New Audit dialog.
+// src/App.tsx — M3 workspace shell, responsive across M3 window size classes:
+//   compact (<600px):   bottom navigation bar, extended FAB, KPI 3-up, scrolling chips, vendor list,
+//                       full-screen evidence dialog
+//   medium (600–1199):  80px navigation rail, 3-column table (Owner folded into the vendor cell)
+//   large (≥1200px):    240px navigation drawer, full 5-column table
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import {
   Accessibility,
   ChartLine,
@@ -10,29 +14,38 @@ import {
   LayoutDashboard,
   Plus,
   Search,
-  ShieldCheck,
   ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { AuditControl, ComplianceFramework, ComplianceStatus, VendorAudit } from './types/audit';
-import {
-  fetchAudits,
-  toggleControlStatus,
-  updateAuditStatus,
-} from './services/auditService';
+import { fetchAudits, toggleControlStatus, updateAuditStatus } from './services/auditService';
 import { isSupabaseConfigured } from './lib/supabase';
 import { computeKpis, formatDate } from './lib/format';
+import { errorMessage } from './lib/errors';
 import { StatusBadge } from './components/ui/StatusBadge';
 import { FilledButton, OutlinedButton, focusRing } from './components/ui/buttons';
+import { Snackbar } from './components/ui/Snackbar';
+import type { Toast } from './components/ui/Snackbar';
 import { AuditSideSheet } from './components/audit/AuditSideSheet';
 import { NewAuditDialog } from './components/audit/NewAuditDialog';
 import { LottieMilestone } from './components/motion/LottieMilestone';
-import { Snackbar } from './components/ui/Snackbar';
-import { errorMessage } from './lib/errors';
-import type { Toast } from './components/ui/Snackbar';
 
 type FrameworkFilter = 'All Frameworks' | ComplianceFramework;
 const FILTERS: FrameworkFilter[] = ['All Frameworks', 'SOC 2 Type II', 'WCAG 2.1 AA', 'ISO 27001'];
+
+interface NavItem {
+  label: string;
+  short: string;
+  Icon: LucideIcon;
+  active?: boolean;
+}
+const NAV: NavItem[] = [
+  { label: 'Overview', short: 'Overview', Icon: LayoutDashboard },
+  { label: 'Vendors & Audits', short: 'Vendors', Icon: ShieldCheck, active: true },
+  { label: 'Accessibility', short: 'Accessibility', Icon: Accessibility },
+  { label: 'Evidence Library', short: 'Evidence', Icon: FolderCog },
+];
 
 export default function App() {
   const [audits, setAudits] = useState<VendorAudit[] | null>(null);
@@ -41,8 +54,8 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
-  const rowButtons = useRef(new Map<string, HTMLButtonElement>());
-  const newAuditButton = useRef<HTMLButtonElement>(null);
+  const openerEl = useRef<HTMLElement | null>(null);
+  const newAuditTrigger = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     fetchAudits().then(setAudits);
@@ -108,85 +121,105 @@ export default function App() {
     }
   };
 
+  // Focus returns to whichever control opened the sheet (list item or table row button).
+  const openAudit = (id: string, e: MouseEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    openerEl.current = el.tagName === 'TR' ? el.querySelector('button') : el;
+    setSelectedId(id);
+  };
   const closeSheet = useCallback(() => {
-    const id = selectedId;
     setSelectedId(null);
-    if (id) requestAnimationFrame(() => rowButtons.current.get(id)?.focus());
-  }, [selectedId]);
+    requestAnimationFrame(() => openerEl.current?.focus());
+  }, []);
+
+  const openNewAudit = (e: MouseEvent<HTMLElement>) => {
+    newAuditTrigger.current = e.currentTarget;
+    setNewOpen(true);
+  };
+  const clearFilters = () => {
+    setFilter('All Frameworks');
+    setQuery('');
+  };
 
   return (
     <div className="flex min-h-dvh bg-m3-background">
       <NavDrawer />
+      <NavRail />
 
       <div className="flex min-w-0 grow flex-col">
         {/* M3 Top App Bar */}
-        <header className="flex h-16 items-center justify-between gap-4 px-6">
-          <div className="flex items-center gap-2 lg:hidden">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 bg-m3-background px-4 medium:static medium:px-6">
+          <div className="flex items-center gap-2.5 medium:hidden">
             <ShieldCheck className="size-7 text-m3-primary" aria-hidden />
-            <span className="text-lg font-semibold">AuditPulse</span>
+            <span className="text-[22px] font-semibold">AuditPulse</span>
           </div>
-          <label className="relative hidden h-11 w-full max-w-[420px] items-center sm:flex">
-            <span className="sr-only">Search vendors, systems and owners</span>
-            <Search className="pointer-events-none absolute left-4 size-5 text-m3-on-surface-variant" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search vendors, systems, owners"
-              className={`h-11 w-full rounded-full bg-m3-container-high pr-4 pl-12 text-base text-m3-on-surface placeholder:text-m3-on-surface-variant ${focusRing}`}
-            />
-          </label>
-          <FilledButton
-            ref={newAuditButton}
-            icon={<Plus className="relative size-[18px]" aria-hidden />}
-            onClick={() => setNewOpen(true)}
-          >
-            New Audit
-          </FilledButton>
+          <div className="hidden grow medium:block large:grow-0">
+            <SearchField query={query} setQuery={setQuery} />
+          </div>
+          <div className="ml-auto hidden medium:block">
+            <FilledButton icon={<Plus className="relative size-[18px]" aria-hidden />} onClick={openNewAudit}>
+              New Audit
+            </FilledButton>
+          </div>
         </header>
 
-        <main className="flex flex-col gap-5 px-6 pt-4 pb-10" aria-busy={audits === null}>
+        <main
+          className="flex flex-col gap-4 px-4 pt-2 pb-44 medium:gap-5 medium:px-6 medium:pt-4 medium:pb-10"
+          aria-busy={audits === null}
+        >
+          <div className="medium:hidden">
+            <SearchField query={query} setQuery={setQuery} tall />
+          </div>
+
           <div>
             <h1 className="text-2xl leading-8 font-semibold">Vendors &amp; Audits</h1>
-            <p className="text-sm text-m3-on-surface-variant">
-              Q4 2026 audit cycle · SOC 2 Type II · WCAG 2.1 AA · ISO 27001
-              <span className="ml-2 rounded-full bg-m3-container-low px-2 py-0.5 text-xs">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-m3-on-surface-variant medium:text-sm">
+              <span className="medium:hidden">Q4 2026 cycle · 3 frameworks</span>
+              <span className="hidden medium:inline">Q4 2026 audit cycle · SOC 2 Type II · WCAG 2.1 AA · ISO 27001</span>
+              <span className="rounded-full bg-m3-container-low px-2 py-0.5 text-xs">
                 {isSupabaseConfigured ? 'Live · Supabase' : 'Offline seed data'}
               </span>
             </p>
           </div>
 
-          {/* Tonal KPI cards */}
-          <section aria-label="Key metrics" className="grid gap-4 md:grid-cols-3">
+          {/* KPI cards: compact 3-up on phones, full cards from medium up */}
+          <section aria-label="Key metrics" className="grid grid-cols-3 gap-2 medium:gap-3 large:gap-4">
             <KpiCard
               label="Overall Compliance"
+              short="Compliance"
               value={`${kpis.compliancePct.toFixed(1)}%`}
               note={`${kpis.compliantControls} of ${kpis.totalControls} controls compliant`}
               Icon={ChartLine}
             />
             <KpiCard
               label="Active Audits"
+              short="Active audits"
               value={String(kpis.activeAudits)}
               note={`${kpis.dueSoon} due in the next 30 days`}
               Icon={ClipboardList}
             />
             <KpiCard
               label="Open Findings"
+              short="Open findings"
               value={String(kpis.openFindings)}
+              valueClass="text-m3-error medium:text-m3-on-surface"
               note={`Non-compliant controls across ${kpis.findingVendors} vendor${kpis.findingVendors === 1 ? '' : 's'}`}
               noteClass="text-m3-error"
               Icon={ShieldAlert}
             />
           </section>
 
-          {/* M3 Filter chips */}
-          <div role="group" aria-label="Filter by framework" className="flex flex-wrap gap-2">
+          {/* M3 Filter chips: scroll horizontally on compact, wrap from medium */}
+          <div
+            role="group"
+            aria-label="Filter by framework"
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] medium:mx-0 medium:flex-wrap medium:overflow-visible medium:px-0"
+          >
             {FILTERS.map((f) => (
               <FilterChip key={f} label={f} selected={filter === f} onClick={() => setFilter(f)} />
             ))}
           </div>
 
-          {/* M3 Data table card */}
           <section
             aria-label="Vendor audits"
             className="overflow-hidden rounded-xl border border-m3-outline-variant bg-m3-container-lowest"
@@ -198,28 +231,45 @@ export default function App() {
                 <LottieMilestone variant="empty" />
                 <p className="font-semibold">No audits match these filters</p>
                 <p className="text-sm text-m3-on-surface-variant">Zero records to review. Try another framework or search.</p>
-                <OutlinedButton
-                  className="mt-1 pl-6"
-                  onClick={() => {
-                    setFilter('All Frameworks');
-                    setQuery('');
-                  }}
-                >
+                <OutlinedButton className="mt-1 pl-6" onClick={clearFilters}>
                   Clear filters
                 </OutlinedButton>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px] border-collapse text-left">
+              <>
+                {/* Compact: M3 two-line list */}
+                <ul className="divide-y divide-m3-outline-variant medium:hidden" aria-label={`${visible.length} vendor audits`}>
+                  {visible.map((a) => (
+                    <li key={a.id}>
+                      <button
+                        type="button"
+                        onClick={(e) => openAudit(a.id, e)}
+                        aria-haspopup="dialog"
+                        className={`flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-m3-on-surface/[0.04] focus-visible:-outline-offset-2 ${focusRing}`}
+                      >
+                        <span className="flex min-w-0 grow flex-col gap-0.5">
+                          <span className="text-sm font-semibold text-m3-on-surface">{a.vendor_name}</span>
+                          <span className="text-xs text-m3-on-surface-variant">
+                            {a.framework} · {a.owner_name}
+                          </span>
+                        </span>
+                        <StatusBadge status={a.status} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Medium+: data table (Owner / Last audit columns from large) */}
+                <table className="hidden w-full border-collapse text-left medium:table">
                   <caption className="sr-only">
                     Vendor audits, {visible.length} shown. Select a vendor to review its evidence.
                   </caption>
                   <thead className="bg-m3-container-low text-xs font-medium tracking-[0.5px] text-m3-on-surface-variant">
                     <tr className="h-12">
-                      <th scope="col" className="px-6 font-medium">Vendor / System</th>
+                      <th scope="col" className="px-5 font-medium large:px-6">Vendor / System</th>
                       <th scope="col" className="w-40 px-4 font-medium">Framework</th>
-                      <th scope="col" className="w-40 px-4 font-medium">Owner</th>
-                      <th scope="col" className="w-36 px-4 font-medium">Last audit</th>
+                      <th scope="col" className="hidden w-40 px-4 font-medium large:table-cell">Owner</th>
+                      <th scope="col" className="hidden w-36 px-4 font-medium large:table-cell">Last audit</th>
                       <th scope="col" className="w-40 px-4 pr-6 font-medium">Status</th>
                     </tr>
                   </thead>
@@ -227,32 +277,31 @@ export default function App() {
                     {visible.map((a) => (
                       <tr
                         key={a.id}
-                        onClick={() => setSelectedId(a.id)}
+                        onClick={(e) => openAudit(a.id, e)}
                         className="h-16 cursor-pointer border-t border-m3-outline-variant transition-colors hover:bg-m3-on-surface/[0.04]"
                       >
-                        <td className="px-6">
+                        <td className="px-5 large:px-6">
                           <button
                             type="button"
-                            ref={(el) => {
-                              if (el) rowButtons.current.set(a.id, el);
-                              else rowButtons.current.delete(a.id);
-                            }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedId(a.id);
+                              openAudit(a.id, e);
                             }}
                             aria-haspopup="dialog"
                             className={`flex flex-col rounded text-left ${focusRing}`}
                           >
-                            <span className="text-sm font-semibold text-m3-on-surface">
-                              {a.vendor_name}
+                            <span className="text-sm font-semibold text-m3-on-surface">{a.vendor_name}</span>
+                            <span className="text-xs text-m3-on-surface-variant">
+                              {a.system_description}
+                              <span className="large:hidden"> · {a.owner_name}</span>
                             </span>
-                            <span className="text-xs text-m3-on-surface-variant">{a.system_description}</span>
                           </button>
                         </td>
                         <td className="px-4 text-sm text-m3-on-surface-variant">{a.framework}</td>
-                        <td className="px-4 text-sm text-m3-on-surface-variant">{a.owner_name}</td>
-                        <td className="px-4 text-sm text-m3-on-surface-variant">{formatDate(a.last_audit_date)}</td>
+                        <td className="hidden px-4 text-sm text-m3-on-surface-variant large:table-cell">{a.owner_name}</td>
+                        <td className="hidden px-4 text-sm text-m3-on-surface-variant large:table-cell">
+                          {formatDate(a.last_audit_date)}
+                        </td>
                         <td className="px-4 pr-6">
                           <StatusBadge status={a.status} />
                         </td>
@@ -260,11 +309,22 @@ export default function App() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </>
             )}
           </section>
         </main>
       </div>
+
+      {/* Compact: extended FAB + bottom navigation bar */}
+      <button
+        type="button"
+        onClick={openNewAudit}
+        className={`fixed right-4 bottom-24 z-20 inline-flex h-14 items-center gap-3 rounded-2xl bg-m3-primary pr-5 pl-4 text-sm font-medium tracking-[0.1px] text-m3-on-primary transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none medium:hidden ${focusRing}`}
+      >
+        <Plus className="size-6" aria-hidden />
+        New Audit
+      </button>
+      <NavBar />
 
       <AuditSideSheet
         audit={selected}
@@ -279,12 +339,11 @@ export default function App() {
         open={newOpen}
         onClose={() => {
           setNewOpen(false);
-          newAuditButton.current?.focus();
+          newAuditTrigger.current?.focus();
         }}
         onCreated={(audit) => {
           setAudits((list) => [audit, ...(list ?? [])]);
-          setFilter('All Frameworks');
-          setQuery('');
+          clearFilters();
           setNewOpen(false);
           announce(`Added ${audit.vendor_name} (${audit.framework}).`);
         }}
@@ -296,40 +355,114 @@ export default function App() {
   );
 }
 
+function SearchField({ query, setQuery, tall }: { query: string; setQuery: (q: string) => void; tall?: boolean }) {
+  return (
+    <label className={`relative flex w-full items-center large:w-[420px] ${tall ? 'h-12' : 'h-11'}`}>
+      <span className="sr-only">Search vendors, systems and owners</span>
+      <Search className="pointer-events-none absolute left-4 size-5 text-m3-on-surface-variant" aria-hidden />
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search vendors, systems, owners"
+        className={`h-full w-full rounded-full bg-m3-container-high pr-4 pl-12 text-base text-m3-on-surface placeholder:text-m3-on-surface-variant ${focusRing}`}
+      />
+    </label>
+  );
+}
+
+const navLinkProps = (item: NavItem) => ({
+  href: item.active ? '/' : undefined,
+  'aria-current': item.active ? ('page' as const) : undefined,
+  'aria-disabled': item.active ? undefined : true,
+  title: item.active ? undefined : `${item.label} — coming soon`,
+});
+
+/** Large (≥1200px): 240px navigation drawer with full-pill active indicator. */
 function NavDrawer() {
-  const items: { label: string; Icon: LucideIcon; active?: boolean }[] = [
-    { label: 'Overview', Icon: LayoutDashboard },
-    { label: 'Vendors & Audits', Icon: ShieldCheck, active: true },
-    { label: 'Accessibility', Icon: Accessibility },
-    { label: 'Evidence Library', Icon: FolderCog },
-  ];
   return (
     <nav
       aria-label="Primary"
-      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 bg-m3-container-low px-3 py-4 lg:flex"
+      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 bg-m3-container-low px-3 py-4 large:flex"
     >
       <div className="flex items-center gap-2.5 px-4 pt-2 pb-6">
         <ShieldCheck className="size-7 text-m3-primary" aria-hidden />
         <span className="text-[22px] font-semibold">AuditPulse</span>
       </div>
       <ul className="flex flex-col gap-1">
-        {items.map(({ label, Icon, active }) => (
-          <li key={label}>
+        {NAV.map((item) => (
+          <li key={item.label}>
             <a
-              href={active ? '/' : undefined}
-              aria-current={active ? 'page' : undefined}
-              aria-disabled={active ? undefined : true}
-              title={active ? undefined : `${label} — coming soon`}
+              {...navLinkProps(item)}
               className={`flex h-12 items-center gap-3 rounded-full px-4 text-[13px] font-semibold transition-colors duration-200 ease-m3-standard ${focusRing} ${
-                active
+                item.active
                   ? 'bg-m3-secondary-container text-m3-on-secondary-container'
                   : 'cursor-default text-m3-on-surface-variant'
               }`}
             >
-              <Icon className="size-5" aria-hidden />
-              {label}
-              {!active && <span className="sr-only">(coming soon)</span>}
+              <item.Icon className="size-5" aria-hidden />
+              {item.label}
+              {!item.active && <span className="sr-only">(coming soon)</span>}
             </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Shared stacked destination (icon in a pill indicator above a 12px label). */
+function StackedNavItem({ item, indicator }: { item: NavItem; indicator: string }) {
+  return (
+    <a
+      {...navLinkProps(item)}
+      className={`flex flex-col items-center gap-1 rounded-xl py-1 text-xs ${focusRing} ${
+        item.active ? 'font-semibold text-m3-on-surface' : 'cursor-default font-medium text-m3-on-surface-variant'
+      }`}
+    >
+      <span
+        className={`flex h-8 items-center justify-center rounded-full transition-colors duration-200 ease-m3-standard ${indicator} ${
+          item.active ? 'bg-m3-secondary-container text-m3-on-secondary-container' : ''
+        }`}
+      >
+        <item.Icon className="size-6" aria-hidden />
+      </span>
+      {item.short}
+      {!item.active && <span className="sr-only">(coming soon)</span>}
+    </a>
+  );
+}
+
+/** Medium (600–1199px): 80px navigation rail. */
+function NavRail() {
+  return (
+    <nav
+      aria-label="Primary"
+      className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col items-center gap-3 bg-m3-container-low py-5 medium:flex large:hidden"
+    >
+      <ShieldCheck className="mb-5 size-8 text-m3-primary" role="img" aria-label="AuditPulse" />
+      <ul className="flex flex-col gap-3">
+        {NAV.map((item) => (
+          <li key={item.label}>
+            <StackedNavItem item={item} indicator="w-14" />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Compact (<600px): bottom navigation bar. */
+function NavBar() {
+  return (
+    <nav
+      aria-label="Primary"
+      className="fixed inset-x-0 bottom-0 z-20 bg-m3-container-low px-2 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] medium:hidden"
+    >
+      <ul className="grid grid-cols-4">
+        {NAV.map((item) => (
+          <li key={item.label} className="flex justify-center">
+            <StackedNavItem item={item} indicator="w-16" />
           </li>
         ))}
       </ul>
@@ -339,25 +472,32 @@ function NavDrawer() {
 
 function KpiCard({
   label,
+  short,
   value,
+  valueClass = 'text-m3-on-surface',
   note,
   noteClass = 'text-m3-on-surface-variant',
   Icon,
 }: {
   label: string;
+  short: string;
   value: string;
+  valueClass?: string;
   note: string;
   noteClass?: string;
   Icon: LucideIcon;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-m3-outline-variant bg-m3-container-lowest p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-m3-on-surface-variant">{label}</h2>
-        <Icon className="size-5 text-m3-on-surface-variant" aria-hidden />
+    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-m3-outline-variant bg-m3-container-lowest p-3 medium:gap-2 medium:p-4 large:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="truncate text-[11px] font-medium tracking-[0.5px] text-m3-on-surface-variant medium:text-sm medium:tracking-normal">
+          <span className="medium:hidden">{short}</span>
+          <span className="hidden medium:inline">{label}</span>
+        </h2>
+        <Icon className="hidden size-5 shrink-0 text-m3-on-surface-variant medium:block" aria-hidden />
       </div>
-      <p className="text-[32px] leading-10 font-semibold text-m3-on-surface">{value}</p>
-      <p className={`text-xs ${noteClass}`}>{note}</p>
+      <p className={`text-[22px] leading-7 font-semibold medium:text-[32px] medium:leading-10 ${valueClass}`}>{value}</p>
+      <p className={`hidden text-xs medium:block ${noteClass}`}>{note}</p>
     </div>
   );
 }
@@ -368,7 +508,7 @@ function FilterChip({ label, selected, onClick }: { label: string; selected: boo
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`relative inline-flex h-8 items-center gap-2 overflow-hidden rounded-lg text-sm font-medium tracking-[0.1px] transition-colors duration-200 ease-m3-standard before:absolute before:inset-0 before:bg-current before:opacity-0 hover:before:opacity-[0.08] active:before:opacity-[0.12] ${focusRing} ${
+      className={`relative inline-flex h-8 shrink-0 items-center gap-2 overflow-hidden rounded-lg text-sm font-medium tracking-[0.1px] whitespace-nowrap transition-colors duration-200 ease-m3-standard before:absolute before:inset-0 before:bg-current before:opacity-0 hover:before:opacity-[0.08] active:before:opacity-[0.12] ${focusRing} ${
         selected
           ? 'bg-m3-secondary-container pr-3 pl-2 text-m3-on-secondary-container'
           : 'border border-m3-outline bg-m3-container-lowest px-3 text-m3-on-surface-variant'
