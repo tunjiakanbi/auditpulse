@@ -1,8 +1,18 @@
 // src/components/motion/LottieMilestone.tsx
 // dotLottie is reserved for semantic async milestones only (seal / scan / empty).
 // Decorative: hidden from assistive tech; respects prefers-reduced-motion.
+import { Suspense, lazy } from 'react';
 import type React from 'react';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+
+// Lazy-loaded so the player (and its WASM renderer) is only fetched at a real milestone.
+// The WASM renderer is self-hosted (copied to /vendor by `npm run copy:wasm`)
+// instead of being fetched from the unpkg / jsdelivr CDNs at runtime.
+const DotLottieReact = lazy(() =>
+  import('@lottiefiles/dotlottie-react').then((m) => {
+    m.setWasmUrl('/vendor/dotlottie-player.wasm');
+    return { default: m.DotLottieReact };
+  })
+);
 
 type MilestoneVariant = 'seal' | 'scan' | 'empty';
 
@@ -25,12 +35,14 @@ export const LottieMilestone: React.FC<{ variant: MilestoneVariant }> = ({ varia
   const config = LOTTIE_SOURCES[variant];
   return (
     <div style={{ width: config.size, height: config.size }} className="shrink-0" aria-hidden="true">
-      <DotLottieReact
-        src={config.src}
-        autoplay={!prefersReducedMotion}
-        loop={config.loop && !prefersReducedMotion}
-        speed={config.speed}
-      />
+      <Suspense fallback={null}>
+        <DotLottieReact
+          src={config.src}
+          autoplay={!prefersReducedMotion}
+          loop={config.loop && !prefersReducedMotion}
+          speed={config.speed}
+        />
+      </Suspense>
     </div>
   );
 };

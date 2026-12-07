@@ -27,8 +27,10 @@ auditpulse/
     ├── lib/supabase.ts            # typed Supabase client
     ├── services/auditService.ts   # dual-mode repository
     ├── components/motion/         # LottieMilestone
-    ├── components/audit/          # AuditSideSheet                            (Phase 8)
-    └── App.tsx                    # workspace shell                           (Phase 8)
+    ├── lib/format.ts              # dates, natural sort, KPI maths
+    ├── components/ui/             # StatusBadge, buttons, Snackbar
+    ├── components/audit/          # AuditSideSheet, NewAuditDialog
+    └── App.tsx                    # workspace shell: drawer, KPIs, chips, table
 ```
 
 ## Supabase (optional)
@@ -68,6 +70,22 @@ Three animations from [LottieFiles](https://lottiefiles.com) are in `public/lott
 | `empty-radar.lottie` | Filters return zero rows (loops) | 618 × 618, 3.0 s at 30 fps, includes a 140 KB PNG |
 
 They're decorative: hidden from screen readers (`aria-hidden`), and they don't autoplay when `prefers-reduced-motion` is set. To swap one out, keep the same file name.
+
+## How it works
+
+- **Controls:** checking a control marks it *Compliant*. Unchecking it sets *In Review*, and if the audit was already approved, it reopens the audit too. Changes are optimistic and roll back with an error message if Supabase rejects them.
+- **Approve Control** unlocks once every control is verified. It sets the audit to *Compliant* and plays the verification seal.
+- **Evidence uploads** (PDF/DOC/DOCX, up to 10 MB) go to `audit-evidence/<audit-id>/` in Supabase Storage, and the list reloads from Storage when the sheet opens.
+- **Request Evidence** opens your email client with the outstanding controls already filled in.
+- **+ New Audit** adds a vendor or system with status *In Review*. Controls are mapped in Supabase for now.
+
+## Accessibility (WCAG 2.2 AA)
+
+- The side sheet and New Audit form are native modal `<dialog>`s, so focus stays inside them and **Esc** closes them. Closing returns focus to the row or button that opened it.
+- Status changes are announced through a polite live region, rendered inside whichever dialog is open, because content outside a modal dialog is inert.
+- Real `<table>` markup, `aria-pressed` filter chips, labelled checkboxes and visible focus rings.
+- `prefers-reduced-motion` turns off the sheet slide and the animations.
+- **Contrast:** `m3-compliant` is `#047857` in code, darker than the Figma token `#059669`. The Figma green only reaches 3.3:1 on its badge background, below AA's 4.5:1.
 
 ## Design tokens
 

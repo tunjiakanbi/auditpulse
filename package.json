@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "copy:wasm": "node -e \"require('fs').mkdirSync('public/vendor',{recursive:true});require('fs').copyFileSync('node_modules/@lottiefiles/dotlottie-web/dist/dotlottie-player.wasm','public/vendor/dotlottie-player.wasm')\"",
+    "predev": "npm run copy:wasm",
+    "prebuild": "npm run copy:wasm",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",

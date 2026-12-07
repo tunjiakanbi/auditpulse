@@ -21,7 +21,7 @@
   --color-m3-on-secondary-container: #1e1b4b;
 
   /* M3 Semantic Status Containers */
-  --color-m3-compliant: #059669;
+  --color-m3-compliant: #047857; /* darkened from #059669 (3.3:1) to pass WCAG AA 4.5:1 on its container */
   --color-m3-compliant-container: #d1fae5;
   --color-m3-review: #b45309;
   --color-m3-review-container: #fef3c7;

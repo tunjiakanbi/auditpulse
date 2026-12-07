@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# copied from node_modules by `npm run copy:wasm`
+public/vendor/
