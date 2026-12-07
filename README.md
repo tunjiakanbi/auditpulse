@@ -2,6 +2,8 @@
 
 IT compliance, accessibility and vendor-risk tracker built on Google Material Design 3 — tonal surfaces instead of drop shadows, WCAG-compliant color-container pairs, and an M3 Modal Side Sheet for inspecting SOC 2 Type II and WCAG 2.1 AA audit evidence.
 
+**Live demo:** [auditpulse-steel.vercel.app](https://auditpulse-steel.vercel.app)
+
 **Stack:** Vite · React · TypeScript · Tailwind CSS v4 · Supabase (Postgres + Storage) · dotLottie · Vercel
 
 ## Getting started
@@ -86,6 +88,12 @@ They're decorative: hidden from screen readers (`aria-hidden`), and they don't a
 - Real `<table>` markup, `aria-pressed` filter chips, labelled checkboxes and visible focus rings.
 - `prefers-reduced-motion` turns off the sheet slide and the animations.
 - **Contrast:** `m3-compliant` is `#047857` in code, darker than the Figma token `#059669`. The Figma green only reaches 3.3:1 on its badge background, below AA's 4.5:1.
+
+## Deployment (Vercel)
+
+1. Import the repository in Vercel. The framework preset is **Vite**, and the default build (`npm run build`) and `dist` output work as-is. `vercel.json` adds the SPA rewrite.
+2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under *Project Settings → Environment Variables* for Production, Preview and Development. The **Config** type is fine because both values are public. Redeploy after you change them, since Vite bakes them in at build time.
+3. Pushes to `main` deploy to production automatically.
 
 ## Design tokens
 
