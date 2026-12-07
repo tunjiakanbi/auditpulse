@@ -37,6 +37,8 @@ auditpulse/
 2. Open **SQL Editor**, paste `supabase/schema.sql` and run it. It creates the `audits` and `audit_controls` tables, public demo RLS policies, the public `audit-evidence` Storage bucket (with an upload policy), and the Q4 2026 seed data: 6 vendors and 18 controls. The script is safe to re-run.
 3. Copy **Project URL** and the **anon public** key from *Project Settings → API* into `.env`.
 
+> **Security note (demo policies):** the RLS and Storage policies are wide open on purpose so the demo works without sign-in. Because the anon key ships in the front-end bundle, anyone who loads the site can read and update audit rows **and upload files to the `audit-evidence` bucket**. Before using real data, tighten the table policies to `auth.uid()` checks and limit the Storage insert policy to authenticated users (see the comments in `schema.sql`).
+
 Without these variables the app reads the same dataset from `src/data/seedAudits.ts`, which is generated from the SQL and uses the same UUIDs.
 
 ## dotLottie milestones

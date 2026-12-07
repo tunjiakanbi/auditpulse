@@ -56,6 +56,9 @@ values ('audit-evidence', 'audit-evidence', true)
 on conflict (id) do nothing;
 
 -- The bucket is public-read; these let the anon key upload into it.
+-- ⚠ Demo only: the anon key ships in the front-end bundle, so in practice ANYONE
+-- can upload files here. Before real use, restrict the insert policy to
+-- authenticated users (e.g. `to authenticated` + an owner check on auth.uid()).
 drop policy if exists "Allow public read audit evidence" on storage.objects;
 create policy "Allow public read audit evidence" on storage.objects
   for select using (bucket_id = 'audit-evidence');
