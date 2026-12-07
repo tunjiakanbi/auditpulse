@@ -6,10 +6,15 @@ import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 type MilestoneVariant = 'seal' | 'scan' | 'empty';
 
-const LOTTIE_SOURCES: Record<MilestoneVariant, { src: string; loop: boolean; size: number }> = {
-  seal: { src: '/lottie/verification-seal.lottie', loop: false, size: 44 },
-  scan: { src: '/lottie/document-scan.lottie', loop: true, size: 56 },
-  empty: { src: '/lottie/empty-radar.lottie', loop: true, size: 96 },
+// `speed` scales playback to the guide's timing. The seal source runs 8.0s
+// (192 frames @ 24fps); the guide calls for a ~1.2s non-looping seal → 8 / 1.2.
+const LOTTIE_SOURCES: Record<
+  MilestoneVariant,
+  { src: string; loop: boolean; size: number; speed: number }
+> = {
+  seal: { src: '/lottie/verification-seal.lottie', loop: false, size: 44, speed: 8 / 1.2 },
+  scan: { src: '/lottie/document-scan.lottie', loop: true, size: 56, speed: 1 },
+  empty: { src: '/lottie/empty-radar.lottie', loop: true, size: 96, speed: 1 },
 };
 
 const prefersReducedMotion =
@@ -24,6 +29,7 @@ export const LottieMilestone: React.FC<{ variant: MilestoneVariant }> = ({ varia
         src={config.src}
         autoplay={!prefersReducedMotion}
         loop={config.loop && !prefersReducedMotion}
+        speed={config.speed}
       />
     </div>
   );

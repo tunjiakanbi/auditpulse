@@ -63,7 +63,7 @@ Three animations from [LottieFiles](https://lottiefiles.com) are in `public/lott
 
 | File | Milestone | Source animation |
 |---|---|---|
-| `verification-seal.lottie` | Approve Control confirmed (plays once) | 1080 × 1080 vector, 8.0 s at 24 fps |
+| `verification-seal.lottie` | Approve Control confirmed (plays once) | 1080 × 1080 vector, 8.0 s at 24 fps, played at ≈6.7× so it lasts ~1.2 s |
 | `document-scan.lottie` | SOC 2 / VPAT evidence uploading (loops) | 600 × 600 vector, 3.8 s at 60 fps |
 | `empty-radar.lottie` | Filters return zero rows (loops) | 618 × 618, 3.0 s at 30 fps, includes a 140 KB PNG |
 
