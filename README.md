@@ -23,7 +23,7 @@ auditpulse/
 └── src/
     ├── index.css                  # @import "tailwindcss" + @theme M3 color & motion tokens
     ├── types/audit.ts             # domain types
-    ├── data/seedAudits.ts         # Q4 2026 fallback dataset                  (Phase 7)
+    ├── data/seedAudits.ts         # Q4 2026 fallback dataset
     ├── lib/supabase.ts            # typed Supabase client
     ├── services/auditService.ts   # dual-mode repository
     ├── components/motion/         # LottieMilestone
@@ -33,7 +33,7 @@ auditpulse/
 
 ## Supabase (optional)
 
-1. Create a free project at [supabase.com](https://supabase.com).
+1. Create a free organization and project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor**, paste `supabase/schema.sql` and run it. It creates the `audits` and `audit_controls` tables, public demo RLS policies, the public `audit-evidence` Storage bucket (with an upload policy), and the Q4 2026 seed data: 6 vendors and 18 controls. The script is safe to re-run.
 3. Copy **Project URL** and the **anon public** key from *Project Settings → API* into `.env`.
 
