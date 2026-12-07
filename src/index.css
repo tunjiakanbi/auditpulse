@@ -1,0 +1,49 @@
+/* src/index.css */
+@import "tailwindcss";
+
+@theme {
+  /* M3 Tonal Surface Ladder */
+  --color-m3-background: #f8f9fc;
+  --color-m3-container-lowest: #ffffff;
+  --color-m3-container-low: #f2f4f9;
+  --color-m3-container-high: #e8ecf4;
+
+  /* M3 Outlines & Typography */
+  --color-m3-outline: #74777f;
+  --color-m3-outline-variant: #c4c6d0;
+  --color-m3-on-surface: #191c20;
+  --color-m3-on-surface-variant: #44474e;
+
+  /* M3 Primary & Secondary Pill Accents */
+  --color-m3-primary: #4338ca;
+  --color-m3-on-primary: #ffffff;
+  --color-m3-secondary-container: #e0e7ff;
+  --color-m3-on-secondary-container: #1e1b4b;
+
+  /* M3 Semantic Status Containers */
+  --color-m3-compliant: #059669;
+  --color-m3-compliant-container: #d1fae5;
+  --color-m3-review: #b45309;
+  --color-m3-review-container: #fef3c7;
+  --color-m3-error: #b91c1c;
+  --color-m3-error-container: #fee2e2;
+
+  /* M3 Motion Curves & Durations */
+  --ease-m3-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-m3-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-m3-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --font-sans: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--color-m3-background);
+    color: var(--color-m3-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
