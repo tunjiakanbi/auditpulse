@@ -18,18 +18,30 @@ npm run dev
 auditpulse/
 ├── vercel.json                    # SPA routing rewrite
 ├── .env.example                   # VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY
-├── supabase/schema.sql            # tables, RLS, Storage bucket, seed data   (Phase 6)
+├── supabase/schema.sql            # tables, RLS, Storage bucket, seed data
 ├── public/lottie/                 # verification-seal / document-scan / empty-radar .lottie
 └── src/
     ├── index.css                  # @import "tailwindcss" + @theme M3 color & motion tokens
-    ├── types/audit.ts             # domain types                              (Phase 7)
+    ├── types/audit.ts             # domain types
     ├── data/seedAudits.ts         # Q4 2026 fallback dataset                  (Phase 7)
-    ├── lib/supabase.ts            # typed Supabase client                     (Phase 7)
-    ├── services/auditService.ts   # dual-mode repository                      (Phase 7)
-    ├── components/motion/         # LottieMilestone                           (Phase 7)
+    ├── lib/supabase.ts            # typed Supabase client
+    ├── services/auditService.ts   # dual-mode repository
+    ├── components/motion/         # LottieMilestone
     ├── components/audit/          # AuditSideSheet                            (Phase 8)
     └── App.tsx                    # workspace shell                           (Phase 8)
 ```
+
+## Supabase (optional)
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste `supabase/schema.sql` and run it. It creates the `audits` and `audit_controls` tables, public demo RLS policies, the public `audit-evidence` Storage bucket (with an upload policy), and the Q4 2026 seed data: 6 vendors and 18 controls. The script is safe to re-run.
+3. Copy **Project URL** and the **anon public** key from *Project Settings → API* into `.env`.
+
+Without these variables the app reads the same dataset from `src/data/seedAudits.ts`, which is generated from the SQL and uses the same UUIDs.
+
+## dotLottie milestones
+
+Download three `.lottie` files from LottieFiles into `public/lottie/`: `verification-seal.lottie`, `document-scan.lottie` and `empty-radar.lottie`. They're decorative (`aria-hidden`) and don't autoplay when `prefers-reduced-motion` is set.
 
 ## Design tokens
 
