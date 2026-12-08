@@ -28,6 +28,20 @@
   --color-m3-error: #b91c1c;
   --color-m3-error-container: #fee2e2;
 
+  /* Vendor monogram tones (non-status hues, text ≥ 6.5:1 on fill) */
+  --color-tone-indigo: #e0e7ff;
+  --color-on-tone-indigo: #312e81;
+  --color-tone-sky: #e0f2fe;
+  --color-on-tone-sky: #075985;
+  --color-tone-violet: #ede9fe;
+  --color-on-tone-violet: #5b21b6;
+  --color-tone-slate: #e2e8f0;
+  --color-on-tone-slate: #334155;
+  --color-tone-fuchsia: #fae8ff;
+  --color-on-tone-fuchsia: #86198f;
+  --color-tone-cyan: #cffafe;
+  --color-on-tone-cyan: #155e75;
+
   /* M3 Motion Curves & Durations */
   --ease-m3-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-m3-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);

@@ -10,6 +10,8 @@ import { listEvidence, uploadEvidenceReport } from '../../services/auditService'
 import type { EvidenceFile } from '../../services/auditService';
 import { LottieMilestone } from '../motion/LottieMilestone';
 import { StatusBadge } from '../ui/StatusBadge';
+import { Monogram } from '../ui/Monogram';
+import { UrgencyChip } from '../ui/UrgencyChip';
 import { FilledButton, IconButton, OutlinedButton, focusRing } from '../ui/buttons';
 import { Snackbar } from '../ui/Snackbar';
 import { errorMessage } from '../../lib/errors';
@@ -168,18 +170,22 @@ function SheetBody({
       <header className="flex items-start gap-2 px-4 pt-3 pb-4 medium:gap-3 medium:px-6 medium:pt-6">
         <div className="flex min-w-0 grow flex-col gap-2 pt-2.5 medium:pt-0">
           <p className="text-xs font-medium tracking-[0.5px] text-m3-on-surface-variant uppercase">Audit evidence</p>
-          <h2
-            id="sheet-title"
-            tabIndex={-1}
-            autoFocus
-            className="text-[22px] leading-7 font-semibold text-m3-on-surface outline-none"
-          >
-            {audit.vendor_name}
-          </h2>
+          <div className="flex items-center gap-3">
+            <Monogram name={audit.vendor_name} size={40} />
+            <h2
+              id="sheet-title"
+              tabIndex={-1}
+              autoFocus
+              className="text-[22px] leading-7 font-semibold text-m3-on-surface outline-none"
+            >
+              {audit.vendor_name}
+            </h2>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {sealing ? <LottieMilestone variant="seal" /> : <StatusBadge status={audit.status} />}
+            <UrgencyChip due={audit.due_date} />
             <p className="text-xs text-m3-on-surface-variant">
-              {audit.framework} · Owner: {audit.owner_name} · Due {formatDate(audit.due_date)}
+              {audit.framework} · Owner: {audit.owner_name}
             </p>
           </div>
         </div>

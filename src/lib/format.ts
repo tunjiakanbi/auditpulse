@@ -9,6 +9,10 @@ export function parseDate(iso: string): Date {
 
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 export const formatDate = (iso: string) => dateFmt.format(parseDate(iso));
+const shortFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+export const formatShortDate = (iso: string) => shortFmt.format(parseDate(iso));
+const monthFmt = new Intl.DateTimeFormat('en-US', { month: 'short' });
+export const monthAbbr = (iso: string) => monthFmt.format(parseDate(iso)).toUpperCase();
 
 /** Natural sort so A.8.8 comes before A.8.24 and WCAG 1.4.3 before WCAG 2.1.1. */
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });

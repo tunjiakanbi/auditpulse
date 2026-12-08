@@ -21,9 +21,13 @@ import type { LucideIcon } from 'lucide-react';
 import type { AuditControl, ComplianceFramework, ComplianceStatus, VendorAudit } from './types/audit';
 import { fetchAudits, toggleControlStatus, updateAuditStatus } from './services/auditService';
 import { isSupabaseConfigured } from './lib/supabase';
-import { computeKpis, formatDate } from './lib/format';
+import { computeKpis, formatShortDate, monthAbbr, parseDate } from './lib/format';
+import { dueInfo } from './lib/vendor';
 import { errorMessage } from './lib/errors';
 import { StatusBadge } from './components/ui/StatusBadge';
+import { Monogram } from './components/ui/Monogram';
+import { ComplianceRing } from './components/ui/ComplianceRing';
+import { UrgencyChip } from './components/ui/UrgencyChip';
 import { FilledButton, OutlinedButton, focusRing } from './components/ui/buttons';
 import { Snackbar } from './components/ui/Snackbar';
 import type { Toast } from './components/ui/Snackbar';
@@ -80,6 +84,14 @@ export default function App() {
   }, [audits, filter, query]);
 
   const kpis = useMemo(() => computeKpis(audits ?? []), [audits]);
+  // Upcoming deadlines: open audits due within 30 days (overdue first), independent of filters.
+  const deadlines = useMemo(
+    () =>
+      (audits ?? [])
+        .filter((a) => a.status !== 'Compliant' && dueInfo(a.due_date).days <= 30)
+        .sort((a, b) => parseDate(a.due_date).getTime() - parseDate(b.due_date).getTime()),
+    [audits]
+  );
   const selected = audits?.find((a) => a.id === selectedId) ?? null;
 
   // ───────── mutations (optimistic, reverted on failure) ─────────
@@ -190,6 +202,7 @@ export default function App() {
               value={`${kpis.compliancePct.toFixed(1)}%`}
               note={`${kpis.compliantControls} of ${kpis.totalControls} controls compliant`}
               Icon={ChartLine}
+              ringPct={kpis.compliancePct}
             />
             <KpiCard
               label="Active Audits"
@@ -247,10 +260,12 @@ export default function App() {
                         aria-haspopup="dialog"
                         className={`flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-m3-on-surface/[0.04] focus-visible:-outline-offset-2 ${focusRing}`}
                       >
-                        <span className="flex min-w-0 grow flex-col gap-0.5">
+                        <Monogram name={a.vendor_name} size={40} />
+                        <span className="flex min-w-0 grow flex-col gap-1">
                           <span className="text-sm font-semibold text-m3-on-surface">{a.vendor_name}</span>
-                          <span className="text-xs text-m3-on-surface-variant">
-                            {a.framework} · {a.owner_name}
+                          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-m3-on-surface-variant">
+                            <UrgencyChip due={a.due_date} />
+                            {a.framework}
                           </span>
                         </span>
                         <StatusBadge status={a.status} />
@@ -267,9 +282,9 @@ export default function App() {
                   <thead className="bg-m3-container-low text-xs font-medium tracking-[0.5px] text-m3-on-surface-variant">
                     <tr className="h-12">
                       <th scope="col" className="px-5 font-medium large:px-6">Vendor / System</th>
-                      <th scope="col" className="w-40 px-4 font-medium">Framework</th>
-                      <th scope="col" className="hidden w-40 px-4 font-medium large:table-cell">Owner</th>
-                      <th scope="col" className="hidden w-36 px-4 font-medium large:table-cell">Last audit</th>
+                      <th scope="col" className="hidden w-36 px-4 font-medium large:table-cell">Framework</th>
+                      <th scope="col" className="hidden w-36 px-4 font-medium large:table-cell">Owner</th>
+                      <th scope="col" className="w-40 px-4 font-medium">Due</th>
                       <th scope="col" className="w-40 px-4 pr-6 font-medium">Status</th>
                     </tr>
                   </thead>
@@ -288,19 +303,26 @@ export default function App() {
                               openAudit(a.id, e);
                             }}
                             aria-haspopup="dialog"
-                            className={`flex flex-col rounded text-left ${focusRing}`}
+                            className={`flex items-center gap-3 rounded text-left ${focusRing}`}
                           >
-                            <span className="text-sm font-semibold text-m3-on-surface">{a.vendor_name}</span>
-                            <span className="text-xs text-m3-on-surface-variant">
-                              {a.system_description}
-                              <span className="large:hidden"> · {a.owner_name}</span>
+                            <Monogram name={a.vendor_name} />
+                            <span className="flex flex-col">
+                              <span className="text-sm font-semibold text-m3-on-surface">{a.vendor_name}</span>
+                              <span className="text-xs text-m3-on-surface-variant">
+                                <span className="large:hidden">
+                                  {a.framework} · {a.owner_name}
+                                </span>
+                                <span className="hidden large:inline">
+                                  {a.system_description} · audited {formatShortDate(a.last_audit_date)}
+                                </span>
+                              </span>
                             </span>
                           </button>
                         </td>
-                        <td className="px-4 text-sm text-m3-on-surface-variant">{a.framework}</td>
+                        <td className="hidden px-4 text-sm text-m3-on-surface-variant large:table-cell">{a.framework}</td>
                         <td className="hidden px-4 text-sm text-m3-on-surface-variant large:table-cell">{a.owner_name}</td>
-                        <td className="hidden px-4 text-sm text-m3-on-surface-variant large:table-cell">
-                          {formatDate(a.last_audit_date)}
+                        <td className="px-4">
+                          <UrgencyChip due={a.due_date} />
                         </td>
                         <td className="px-4 pr-6">
                           <StatusBadge status={a.status} />
@@ -312,6 +334,55 @@ export default function App() {
               </>
             )}
           </section>
+
+          {audits !== null && (
+            <section
+              aria-labelledby="deadlines-heading"
+              className="flex flex-col gap-4 rounded-xl border border-m3-outline-variant bg-m3-container-lowest p-4 medium:p-5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="deadlines-heading" className="text-base font-semibold">
+                  Upcoming deadlines
+                </h2>
+                <p className="text-xs text-m3-on-surface-variant">
+                  Next 30 days · {deadlines.length} audit{deadlines.length === 1 ? '' : 's'}
+                </p>
+              </div>
+              {deadlines.length === 0 ? (
+                <p className="text-sm text-m3-on-surface-variant">No open audits are due in the next 30 days.</p>
+              ) : (
+                <ul className="grid gap-3 large:grid-cols-3">
+                  {deadlines.map((a) => (
+                    <li key={a.id}>
+                      <button
+                        type="button"
+                        onClick={(e) => openAudit(a.id, e)}
+                        aria-haspopup="dialog"
+                        className={`flex w-full items-center gap-3 rounded-xl border border-m3-outline-variant p-3 text-left transition-colors hover:bg-m3-on-surface/[0.04] ${focusRing}`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="flex h-[52px] w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-m3-secondary-container text-m3-on-secondary-container"
+                        >
+                          <span className="text-[11px] leading-4 font-medium tracking-[0.5px]">{monthAbbr(a.due_date)}</span>
+                          <span className="text-[22px] leading-6 font-semibold">{parseDate(a.due_date).getDate()}</span>
+                        </span>
+                        <span className="flex min-w-0 grow flex-col gap-1">
+                          <span className="text-sm font-semibold text-m3-on-surface">{a.vendor_name}</span>
+                          <span className="text-xs text-m3-on-surface-variant">
+                            {a.framework} · {a.owner_name}
+                          </span>
+                          <span className="flex">
+                            <UrgencyChip due={a.due_date} />
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </main>
       </div>
 
@@ -478,6 +549,7 @@ function KpiCard({
   note,
   noteClass = 'text-m3-on-surface-variant',
   Icon,
+  ringPct,
 }: {
   label: string;
   short: string;
@@ -486,18 +558,42 @@ function KpiCard({
   note: string;
   noteClass?: string;
   Icon: LucideIcon;
+  /** When set, this is the hero card: a compliance ring replaces the icon. */
+  ringPct?: number;
 }) {
+  const hero = ringPct !== undefined;
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-m3-outline-variant bg-m3-container-lowest p-3 medium:gap-2 medium:p-4 large:p-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="truncate text-[11px] font-medium tracking-[0.5px] text-m3-on-surface-variant medium:text-sm medium:tracking-normal">
-          <span className="medium:hidden">{short}</span>
-          <span className="hidden medium:inline">{label}</span>
-        </h2>
-        <Icon className="hidden size-5 shrink-0 text-m3-on-surface-variant medium:block" aria-hidden />
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-m3-outline-variant bg-m3-container-lowest p-3 medium:p-4 large:gap-4 large:p-5">
+      <div className="flex min-w-0 grow flex-col gap-1 medium:gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="truncate text-[11px] font-medium tracking-[0.5px] text-m3-on-surface-variant medium:overflow-visible medium:text-sm medium:tracking-normal medium:whitespace-normal">
+            <span className="medium:hidden">{short}</span>
+            <span className="hidden medium:inline">{label}</span>
+          </h2>
+          {!hero && <Icon className="hidden size-5 shrink-0 text-m3-on-surface-variant medium:block" aria-hidden />}
+        </div>
+        <p className="flex items-center gap-1.5">
+          <span className={`text-[22px] leading-7 font-semibold tabular-nums medium:text-[32px] medium:leading-10 ${valueClass}`}>
+            {value}
+          </span>
+          {hero && (
+            <span className="medium:hidden">
+              <ComplianceRing pct={ringPct} size={22} />
+            </span>
+          )}
+        </p>
+        <p className={`hidden text-xs medium:block ${noteClass}`}>{note}</p>
       </div>
-      <p className={`text-[22px] leading-7 font-semibold medium:text-[32px] medium:leading-10 ${valueClass}`}>{value}</p>
-      <p className={`hidden text-xs medium:block ${noteClass}`}>{note}</p>
+      {hero && (
+        <>
+          <span className="hidden medium:block large:hidden">
+            <ComplianceRing pct={ringPct} size={40} />
+          </span>
+          <span className="hidden large:block">
+            <ComplianceRing pct={ringPct} size={64} />
+          </span>
+        </>
+      )}
     </div>
   );
 }

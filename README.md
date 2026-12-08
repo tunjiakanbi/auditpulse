@@ -4,7 +4,7 @@ IT compliance, accessibility and vendor-risk tracker built on Google Material De
 
 **Live demo:** [auditpulse-steel.vercel.app](https://auditpulse-steel.vercel.app)
 
-**Figma prototypes:** [Desktop](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=1-392&starting-point-node-id=1-392&scaling=scale-down&content-scaling=fixed) · [Tablet](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=4-3263&starting-point-node-id=4-3263&scaling=scale-down&content-scaling=fixed) · [Mobile](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=4-3639&starting-point-node-id=4-3639&scaling=scale-down&content-scaling=fixed)
+**Figma prototypes:** [Desktop](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6394&starting-point-node-id=14-6394&scaling=scale-down&content-scaling=fixed) · [Tablet](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6713&starting-point-node-id=14-6713&scaling=scale-down&content-scaling=fixed) · [Mobile](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6830&starting-point-node-id=14-6830&scaling=scale-down&content-scaling=fixed)
 
 **Stack:** Vite · React · TypeScript · Tailwind CSS v4 · Supabase (Postgres + Storage) · dotLottie · Vercel
 
@@ -77,6 +77,9 @@ They're decorative: hidden from screen readers (`aria-hidden`), and they don't a
 
 ## How it works
 
+- **Due dates** appear as urgency chips: *Overdue* (red), *Soon* (14 days or less, amber), *Upcoming* (neutral). Within 30 days they read "Due in N days". **Upcoming deadlines** lists open audits due in the next 30 days, overdue first, and each tile opens its audit.
+- **Vendor monograms** (initials on a tonal circle) start every row. Seed vendors keep the tones used in Figma; new vendors get a stable tone hashed from their name. The six tones avoid status green, amber and red, and their text contrast is 6.5:1 or better.
+- **The compliance ring** on Overall Compliance is decorative (`aria-hidden`), because the percentage is always shown as text.
 - **Controls:** checking a control marks it *Compliant*. Unchecking it sets *In Review*, and if the audit was already approved, it reopens the audit too. Changes are optimistic and roll back with an error message if Supabase rejects them.
 - **Approve Control** unlocks once every control is verified. It sets the audit to *Compliant* and plays the verification seal.
 - **Evidence uploads** (PDF/DOC/DOCX, up to 10 MB) go to `audit-evidence/<audit-id>/` in Supabase Storage, and the list reloads from Storage when the sheet opens.
