@@ -4,9 +4,37 @@ IT compliance, accessibility and vendor-risk tracker built on Google Material De
 
 **Live demo:** [auditpulse-steel.vercel.app](https://auditpulse-steel.vercel.app)
 
-**Figma prototypes:** [Desktop](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6394&starting-point-node-id=14-6394&scaling=scale-down&content-scaling=fixed) · [Tablet](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6713&starting-point-node-id=14-6713&scaling=scale-down&content-scaling=fixed) · [Mobile](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6830&starting-point-node-id=14-6830&scaling=scale-down&content-scaling=fixed)
+**Figma prototypes:** [Desktop](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6394&page-id=61-2387&starting-point-node-id=14-6394&scaling=scale-down&content-scaling=fixed) · [Tablet](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6713&page-id=61-2388&starting-point-node-id=14-6713&scaling=scale-down&content-scaling=fixed) · [Mobile](https://www.figma.com/proto/PJ8RS8RESgIR30VjJJhhpM/AuditPulse-%E2%80%94-Material-3-Design-System?node-id=14-6830&page-id=61-2389&starting-point-node-id=14-6830&scaling=scale-down&content-scaling=fixed) (each starts in Light; switch to Dark or System from the theme control)
 
 **Stack:** Vite · React · TypeScript · Tailwind CSS v4 · Supabase (Postgres + Storage) · dotLottie · Vercel
+
+## Screenshots
+
+**Desktop (M3 large): navigation drawer, light and dark**
+
+<p>
+  <img src="docs/screenshots/desktop-light.png" alt="AuditPulse desktop workspace in light mode: navigation drawer, compliance KPIs, vendor audit table and upcoming deadlines" width="49%">
+  <img src="docs/screenshots/desktop-dark.png" alt="AuditPulse desktop workspace in dark mode" width="49%">
+</p>
+
+**Audit evidence side sheet**
+
+<img src="docs/screenshots/desktop-side-sheet.png" alt="Modal side sheet showing audit evidence and the control checklist for Customer Portal Web App" width="100%">
+
+**Tablet (M3 medium): navigation rail**
+
+<p>
+  <img src="docs/screenshots/tablet-light.png" alt="AuditPulse tablet layout in light mode with a navigation rail" width="40%">
+  <img src="docs/screenshots/tablet-dark.png" alt="AuditPulse tablet layout in dark mode" width="40%">
+</p>
+
+**Phone (M3 compact): bottom navigation bar and full-screen evidence dialog**
+
+<p>
+  <img src="docs/screenshots/mobile-light.png" alt="AuditPulse phone layout in light mode: vendor list, extended FAB and bottom navigation bar" width="30%">
+  <img src="docs/screenshots/mobile-dark.png" alt="AuditPulse phone layout in dark mode" width="30%">
+  <img src="docs/screenshots/mobile-evidence-dialog.png" alt="Full-screen audit evidence dialog on phone" width="30%">
+</p>
 
 ## Getting started
 
