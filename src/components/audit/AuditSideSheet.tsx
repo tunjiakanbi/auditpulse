@@ -74,11 +74,11 @@ export function AuditSideSheet({ audit, onClose, onToggleControl, onApprove, ann
       }}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-transparent"
     >
-      {/* 32% scrim (#191C20) */}
+      {/* 32% scrim (m3-scrim: #191C20 light / #000 dark) */}
       <div
         aria-hidden="true"
         onClick={requestClose}
-        className={`absolute inset-0 bg-m3-on-surface/32 transition-opacity motion-reduce:transition-none ${
+        className={`absolute inset-0 bg-m3-scrim/32 transition-opacity motion-reduce:transition-none ${
           shown ? 'opacity-100 duration-400' : 'opacity-0 duration-200'
         }`}
       />

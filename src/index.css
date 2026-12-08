@@ -28,6 +28,11 @@
   --color-m3-error: #b91c1c;
   --color-m3-error-container: #fee2e2;
 
+  /* Overlays */
+  --color-m3-scrim: #191c20;
+  --color-m3-inverse-surface: #2e3036;
+  --color-m3-inverse-on-surface: #f0f0f7;
+
   /* Vendor monogram tones (non-status hues, text ≥ 6.5:1 on fill) */
   --color-tone-indigo: #e0e7ff;
   --color-on-tone-indigo: #312e81;
@@ -53,6 +58,49 @@
   --breakpoint-medium: 600px;   /* tablet portrait: navigation rail */
   --breakpoint-expanded: 840px; /* tablet landscape */
   --breakpoint-large: 1200px;   /* desktop: navigation drawer + full table */
+}
+
+/* ── Dark theme ──────────────────────────────────────────────────────────
+   Mirrors the "Dark" mode of the Audit M3 Tokens collection in Figma.
+   <html data-theme> is set before first paint by the inline script in index.html. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-m3-background: #111318;
+  --color-m3-container-lowest: #191c20;
+  --color-m3-container-low: #1d2024;
+  --color-m3-container-high: #282a2f;
+  --color-m3-outline: #8e9099;
+  --color-m3-outline-variant: #44474e;
+  --color-m3-on-surface: #e2e2e9;
+  --color-m3-on-surface-variant: #c4c6d0;
+  --color-m3-primary: #c3c0ff;
+  --color-m3-on-primary: #2a2380;
+  --color-m3-secondary-container: #3a3870;
+  --color-m3-on-secondary-container: #e2dfff;
+  --color-m3-compliant: #6ee7b7;
+  --color-m3-compliant-container: #064e3b;
+  --color-m3-review: #fcd34d;
+  --color-m3-review-container: #4a2c06;
+  --color-m3-error: #fca5a5;
+  --color-m3-error-container: #7f1d1d;
+  --color-m3-scrim: #000000;
+  --color-m3-inverse-surface: #e2e2e9;
+  --color-m3-inverse-on-surface: #2e3036;
+  --color-tone-indigo: #312e81;
+  --color-on-tone-indigo: #c7d2fe;
+  --color-tone-sky: #0c4a6e;
+  --color-on-tone-sky: #bae6fd;
+  --color-tone-violet: #4c1d95;
+  --color-on-tone-violet: #ddd6fe;
+  --color-tone-slate: #334155;
+  --color-on-tone-slate: #e2e8f0;
+  --color-tone-fuchsia: #701a75;
+  --color-on-tone-fuchsia: #f5d0fe;
+  --color-tone-cyan: #164e63;
+  --color-on-tone-cyan: #a5f3fc;
+}
+html[data-theme='light'] {
+  color-scheme: light;
 }
 
 @layer base {

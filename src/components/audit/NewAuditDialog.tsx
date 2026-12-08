@@ -74,7 +74,7 @@ export function NewAuditDialog({
       ref={ref}
       aria-labelledby="new-audit-title"
       onClose={onClose}
-      className="m-auto w-[min(560px,calc(100vw-32px))] rounded-[28px] bg-m3-container-high p-0 text-m3-on-surface backdrop:bg-m3-on-surface/32"
+      className="m-auto w-[min(560px,calc(100vw-32px))] rounded-[28px] bg-m3-container-high p-0 text-m3-on-surface backdrop:bg-m3-scrim/32"
     >
       <form onSubmit={submit} className="flex flex-col gap-5 p-6">
         <div className="flex items-start justify-between gap-4">

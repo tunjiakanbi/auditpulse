@@ -101,11 +101,21 @@ The breakpoints are defined in `src/index.css` as `medium:` (600px) and `large:`
 
 Every clickable element shows a pointer cursor. Tailwind v4's preflight resets buttons to `cursor: default`, so a base rule restores it.
 
+## Dark mode
+
+- **Default:** the app follows the device setting (`prefers-color-scheme`) and updates live if it changes.
+- **The control:** a **System / Light / Dark** choice. It's a segmented radio group at the bottom of the navigation drawer on large screens, and a theme button with a menu at the bottom of the rail (medium) or in the top app bar (compact). A manual choice is saved in `localStorage` under `auditpulse-theme`; choosing System clears it.
+- **No flash:** an inline script in `index.html` sets `<html data-theme>` before first paint, so a dark-mode user never sees a light frame.
+- **Tokens:** the dark values live in `src/index.css` under `html[data-theme='dark']` and mirror the **Dark** mode of the Audit M3 Tokens collection in Figma. Every pair passes WCAG AA, most at 7:1 or better.
+- **Overlays:** scrims use `m3-scrim` (#191C20 in light, black in dark) and the snackbar uses inverse-surface tokens, so overlays stay readable in both themes.
+
 ## Accessibility (WCAG 2.2 AA)
 
 - The side sheet and New Audit form are native modal `<dialog>`s, so focus stays inside them and **Esc** closes them. Closing returns focus to the row or button that opened it.
 - Status changes are announced through a polite live region, rendered inside whichever dialog is open, because content outside a modal dialog is inert.
 - Real `<table>` markup, `aria-pressed` filter chips, labelled checkboxes and visible focus rings.
+- An axe-core scan (WCAG 2.0/2.1/2.2 A and AA rules) reports no violations in light or dark, at phone, tablet and desktop sizes.
+- The theme menu follows the menu-button pattern: arrow keys, Home/End, Enter or Space to choose, and Esc returns focus to the button.
 - `prefers-reduced-motion` turns off the sheet slide and the animations.
 - **Contrast:** `m3-compliant` is `#047857` in code, darker than the Figma token `#059669`. The Figma green only reaches 3.3:1 on its badge background, below AA's 4.5:1.
 

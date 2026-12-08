@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved theme before first paint (no light flash in dark mode).
+      (function () {
+        var pref = 'system';
+        try { pref = localStorage.getItem('auditpulse-theme') || 'system'; } catch (e) {}
+        var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
     <title>AuditPulse — Compliance &amp; Vendor Risk</title>
     <meta name="description" content="AuditPulse: Material 3 IT compliance, accessibility and vendor risk tracker." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

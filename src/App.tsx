@@ -30,6 +30,7 @@ import { ComplianceRing } from './components/ui/ComplianceRing';
 import { UrgencyChip } from './components/ui/UrgencyChip';
 import { FilledButton, OutlinedButton, focusRing } from './components/ui/buttons';
 import { Snackbar } from './components/ui/Snackbar';
+import { ThemeMenuButton, ThemeSegmented } from './components/ui/ThemeToggle';
 import type { Toast } from './components/ui/Snackbar';
 import { AuditSideSheet } from './components/audit/AuditSideSheet';
 import { NewAuditDialog } from './components/audit/NewAuditDialog';
@@ -167,6 +168,9 @@ export default function App() {
           </div>
           <div className="hidden grow medium:block large:grow-0">
             <SearchField query={query} setQuery={setQuery} />
+          </div>
+          <div className="ml-auto medium:hidden">
+            <ThemeMenuButton placement="down-left" />
           </div>
           <div className="ml-auto hidden medium:block">
             <FilledButton icon={<Plus className="relative size-[18px]" aria-hidden />} onClick={openNewAudit}>
@@ -478,6 +482,9 @@ function NavDrawer() {
           </li>
         ))}
       </ul>
+      <div className="mt-auto px-1 pb-2">
+        <ThemeSegmented />
+      </div>
     </nav>
   );
 }
@@ -519,6 +526,9 @@ function NavRail() {
           </li>
         ))}
       </ul>
+      <div className="mt-auto">
+        <ThemeMenuButton placement="right-up" />
+      </div>
     </nav>
   );
 }
